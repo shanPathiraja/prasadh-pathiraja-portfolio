@@ -46,7 +46,7 @@ export default function Skills() {
           ))}
         </SpotlightGrid>
 
-        <div className={`matrix-box${expanded ? ' open' : ''}`}>
+        <div className={`matrix-box reveal${expanded ? ' open' : ''}`}>
           <div className="matrix-head">
             <span>Domain</span>
             <span>Technologies &amp; Patterns</span>

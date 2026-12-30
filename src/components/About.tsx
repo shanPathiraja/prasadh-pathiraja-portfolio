@@ -87,7 +87,7 @@ export default function About() {
         {/* Staggered 2-column architectural grid with cursor-illuminated 1px emerald borders */}
         <div
           ref={gridRef}
-          className="metrics-arch-grid"
+          className="metrics-arch-grid stagger"
           onPointerMove={handleGridMove}
           onPointerLeave={handleGridLeave}
         >

@@ -1,5 +1,4 @@
 import { ArrowRight, Download, Github, Linkedin, Mail } from './Icons';
-import { IridescentDiscsCanvas } from './VideoAnimations';
 import { SOCIALS } from '@/lib/socials';
 
 const CV_HREF = '/buddhika-prasadh-pathiraja-cv.pdf';
@@ -47,10 +46,8 @@ export default function Contact() {
         </div>
       </div>
 
-      {/* Live 3D Rotating Iridescent Glass Discs + "Let's Talk" scroll marquee (video 01:33-01:37) */}
+      {/* "Let's Talk" scroll marquee */}
       <div className="glass-banner" data-prog aria-label="Let's Talk">
-        <IridescentDiscsCanvas className="glass-discs-canvas" />
-
         <div className="marquee-wrap glass-marquee" data-prog aria-hidden="true">
           <div className="marquee-scroll-shift">
             <div className="marquee-track">

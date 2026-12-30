@@ -47,7 +47,7 @@ export default function ComparisonMatrix() {
           </div>
         </div>
 
-        <div className={`comp-table-wrap${expanded ? ' expanded' : ''}`}>
+        <div className={`comp-table-wrap reveal${expanded ? ' expanded' : ''}`}>
           <div className="comp-table" role="table" aria-label={`${activeTab} capabilities comparison`}>
             {/* Header row */}
             <div className="comp-row comp-head" role="row">

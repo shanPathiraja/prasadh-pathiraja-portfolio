@@ -1821,39 +1821,48 @@ canvas.tech-visual {
    transition shorthand here would silently cancel it. They move with the
    `translate`/`scale` properties for the same reason — those compose with the
    `transform` the parallax rules use instead of replacing it. */
+/* Keyframe-based stagger entrances: never collide with card hover transitions
+   and compose cleanly with transform via individual translate/scale properties. */
 .stagger>* {
   opacity: 0;
 }
 
-.stagger.in-view>* {
-  animation: rise-in .8s cubic-bezier(.22, 1, .36, 1) both;
+.stagger>.word-reveal-ready {
+  opacity: 1;
+}
+
+.stagger.in-view>*:not(.word-reveal-ready) {
+  animation-name: rise-in;
+  animation-duration: 720ms;
+  animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  animation-fill-mode: both;
 }
 
 .stagger.in-view>*:nth-child(2) {
-  animation-delay: 90ms;
+  animation-delay: 85ms;
 }
 
 .stagger.in-view>*:nth-child(3) {
-  animation-delay: 180ms;
+  animation-delay: 170ms;
 }
 
 .stagger.in-view>*:nth-child(4) {
-  animation-delay: 270ms;
+  animation-delay: 255ms;
 }
 
 .stagger.in-view>*:nth-child(5) {
-  animation-delay: 360ms;
+  animation-delay: 340ms;
 }
 
 .stagger.in-view>*:nth-child(6) {
-  animation-delay: 450ms;
+  animation-delay: 425ms;
 }
 
-.stagger[data-dir='left'].in-view>* {
+.stagger[data-dir='left'].in-view>*:not(.word-reveal-ready) {
   animation-name: slide-in;
 }
 
-.stagger[data-dir='pop'].in-view>* {
+.stagger[data-dir='pop'].in-view>*:not(.word-reveal-ready) {
   animation-name: pop-in;
 }
 
@@ -1922,10 +1931,7 @@ canvas.tech-visual {
 /* Scroll-linked drift. --sp is written per section by Motion.tsx: 0 as the
    section's top edge enters the viewport, 1 as its bottom edge leaves. Without
    it the .5 default resolves every one of these to no offset at all. */
-[data-prog] .h2 {
-  transform: translate3d(0, calc((var(--sp, .5) - .5) * -2rem), 0);
-}
-
+/* Word-by-word clip-mask headings own their own reveal; keep .h2 transform clean */
 .proj-grid>* {
   --pary: 0rem;
   transform: translate3d(0, var(--pary), 0);
@@ -3742,8 +3748,16 @@ canvas.tech-visual {
   transform: translate3d(0, 115%, 0);
   opacity: 0;
   transition:
-    transform 760ms cubic-bezier(0.16, 1, 0.3, 1),
-    opacity 540ms ease;
+    transform 720ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 480ms ease;
+}
+
+.word-reveal-ready.is-above .word-inner {
+  transform: translate3d(0, -108%, 0);
+  opacity: 0;
+  transition:
+    transform 460ms cubic-bezier(0.4, 0, 1, 1),
+    opacity 320ms ease;
 }
 
 .word-reveal-ready.in-view .word-inner {
@@ -4749,6 +4763,9 @@ canvas.tech-visual {
 
   .stagger>* {
     opacity: 1;
+    translate: none;
+    scale: 1;
+    transition: none;
     animation: none;
   }
 

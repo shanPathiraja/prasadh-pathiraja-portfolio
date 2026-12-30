@@ -27,7 +27,7 @@ export default function SpotlightCardShowcase() {
 
   return (
     <section className="section cert-section" data-prog>
-      <div className="shell cert-stage">
+      <div className="shell cert-stage stagger">
         {/* Giant background word switching between Delivery / Craft */}
         <div className="cert-bg-words" aria-hidden="true">
           <button

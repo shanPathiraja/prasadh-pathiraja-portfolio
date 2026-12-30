@@ -1,18 +1,19 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Download } from './Icons';
-import { SOCIALS } from '@/lib/socials';
+import { ArrowRight, Download } from './Icons';
+
+const CV_HREF = '/buddhika-prasadh-pathiraja-cv.pdf';
 
 export const NAV = [
   { id: 'home', label: 'Home' },
   { id: 'about', label: 'About' },
-  { id: 'skills', label: 'Skills' },
+  { id: 'process', label: 'Process' },
   { id: 'projects', label: 'Projects' },
+  { id: 'skills', label: 'Skills' },
   { id: 'experience', label: 'Experience' },
   { id: 'contact', label: 'Contact' },
 ];
-
 
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
@@ -27,15 +28,12 @@ export default function Nav() {
     const spy = new IntersectionObserver(
       (entries) =>
         entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
-      { rootMargin: '-45% 0px -50% 0px' }
+      { rootMargin: '-42% 0px -50% 0px' }
     );
     NAV.forEach(({ id }) => {
       const el = document.getElementById(id);
       if (el) spy.observe(el);
     });
-
-    // Entrance animations live in Motion.tsx, which observes each group
-    // on its own rather than whole sections.
 
     return () => {
       window.removeEventListener('scroll', onScroll);
@@ -50,12 +48,12 @@ export default function Nav() {
           <a className="brand" href="#home" aria-label="Buddhika Prasadh Pathiraja, home">
             <span className="brand-mark">BP</span>
             <span className="brand-text">
-              <strong>Buddhika Prasadh Pathiraja</strong>
-              <span>Full-Stack Software Engineer</span>
+              <strong>Prasadh Pathiraja</strong>
+              <span>Full-Stack Engineer</span>
             </span>
           </a>
 
-          <nav className="nav-links">
+          <nav className="nav-links" aria-label="Primary navigation">
             {NAV.map((n) => (
               <a key={n.id} href={`#${n.id}`} className={active === n.id ? 'active' : ''}>
                 {n.label}
@@ -63,9 +61,17 @@ export default function Nav() {
             ))}
           </nav>
 
-          <a className="btn btn-ghost" href={`mailto:${SOCIALS.email}`}>
-            <Download /> Download CV
-          </a>
+          <div className="nav-actions">
+            <a className="btn btn-primary btn-sm" href="#contact">
+              Let&apos;s Talk
+              <span className="btn-orb" aria-hidden="true">
+                <ArrowRight />
+              </span>
+            </a>
+            <a className="btn btn-ghost btn-sm" href={CV_HREF} download>
+              <Download /> CV
+            </a>
+          </div>
 
           <button
             className="nav-toggle"
@@ -80,7 +86,7 @@ export default function Nav() {
         </div>
 
         {open && (
-          <nav className="nav-mobile">
+          <nav className="nav-mobile" aria-label="Mobile navigation">
             {NAV.map((n) => (
               <a
                 key={n.id}
@@ -91,6 +97,9 @@ export default function Nav() {
                 {n.label}
               </a>
             ))}
+            <a className="nav-mobile-cv" href={CV_HREF} download onClick={() => setOpen(false)}>
+              <Download /> Download CV
+            </a>
           </nav>
         )}
       </div>

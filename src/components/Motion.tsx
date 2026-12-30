@@ -3,29 +3,74 @@
 import { useEffect } from 'react';
 
 /**
- * Scroll motion for everything below the hero. Mounted once, renders nothing.
- *
- * Two jobs:
- *
- *  - Entrances. Every .stagger (and the legacy .reveal) is observed on its own
- *    rather than per section, because Projects and Experience are tall enough
- *    that a section-level trigger fires the bottom cards while they are still
- *    a screen away, and the cascade is then over before you reach it.
- *
- *  - Scroll position. Each [data-prog] section gets a --sp custom property:
- *    0 as its top edge enters the viewport, 1 as its bottom edge leaves. The
- *    stylesheet reads that for the slow drifts (headings, the project columns,
- *    the contact backdrop). Writes happen on a rAF, so a burst of scroll
- *    events collapses into one layout read per frame.
- *
- * Reduced motion skips the whole thing; the stylesheet has a matching block
- * that leaves the content in its resting state.
+ * Splits headings (.h2, .helix-heading) into word-level clip masks so words
+ * sweep in left-to-right out of their baseline mask — matching the reference
+ * video's section transitions (00:05-00:06, 01:02-01:03).
  */
+function splitHeadingWords(heading: HTMLElement) {
+  if (heading.dataset.splitDone === '1') return;
+  heading.dataset.splitDone = '1';
+
+  let wordIndex = 0;
+
+  const walk = (node: Node): Node => {
+    if (node.nodeType === Node.TEXT_NODE) {
+      const text = node.textContent ?? '';
+      if (!text.trim()) return node;
+      const frag = document.createDocumentFragment();
+      const parts = text.split(/(\s+)/);
+      for (const part of parts) {
+        if (!part) continue;
+        if (/^\s+$/.test(part)) {
+          frag.appendChild(document.createTextNode(part));
+        } else {
+          const mask = document.createElement('span');
+          mask.className = 'word-mask';
+          const inner = document.createElement('span');
+          inner.className = 'word-inner';
+          inner.style.transitionDelay = `${wordIndex * 48}ms`;
+          inner.textContent = part;
+          mask.appendChild(inner);
+          frag.appendChild(mask);
+          wordIndex++;
+        }
+      }
+      return frag;
+    }
+
+    if (node.nodeType === Node.ELEMENT_NODE) {
+      const el = node as HTMLElement;
+      if (el.tagName === 'BR') return el;
+      const children = Array.from(el.childNodes);
+      for (const child of children) {
+        const replacement = walk(child);
+        if (replacement !== child) {
+          el.replaceChild(replacement, child);
+        }
+      }
+    }
+    return node;
+  };
+
+  walk(heading);
+  heading.classList.add('word-reveal-ready');
+}
+
 export default function Motion() {
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const pending = new Set(document.querySelectorAll<HTMLElement>('.stagger, .reveal'));
+    // 1. Prepare word-by-word masked reveals for all section headings
+    const headings = Array.from(
+      document.querySelectorAll<HTMLElement>('main .h2, main .helix-heading')
+    );
+    headings.forEach(splitHeadingWords);
+
+    const pending = new Set<HTMLElement>([
+      ...document.querySelectorAll<HTMLElement>('.stagger, .reveal'),
+      ...headings,
+    ]);
+
     const show = (el: Element) => {
       el.classList.add('in-view');
       pending.delete(el as HTMLElement);
@@ -34,35 +79,33 @@ export default function Motion() {
 
     const io = new IntersectionObserver(
       (entries) => entries.forEach((e) => e.isIntersecting && show(e.target)),
-      // A touch into the viewport, and not counting the last slice of it, so a
-      // group starts moving just after it has cleared the fold.
-      { threshold: 0.12, rootMargin: '0px 0px -7% 0px' }
+      { threshold: 0.12, rootMargin: '0px 0px -6% 0px' }
     );
     pending.forEach((el) => io.observe(el));
 
+    // 2. Scroll-linked progress (--sp per [data-prog], --pp for document, --hero-leave for sticky hero)
     const tracked = Array.from(document.querySelectorAll<HTMLElement>('[data-prog]'));
     let raf = 0;
 
     const doc = document.documentElement;
-    const hero = document.querySelector('.hero');
+    const hero = document.querySelector<HTMLElement>('.hero-v2, .hero');
 
     const write = () => {
       raf = 0;
       const vh = window.innerHeight;
+      const sy = window.scrollY;
 
-      // Page progress for the background field, measured from the foot of the
-      // hero rather than the top of the document: the hero is 480vh of the
-      // scroll on its own, and counting it would leave the content sections
-      // sharing the back half of the range.
-      const start = hero ? hero.getBoundingClientRect().bottom + window.scrollY : 0;
+      // Sticky hero curtain recess progress (0 at top -> 1 once next section covers it)
+      if (hero) {
+        const leave = Math.min(1, Math.max(0, sy / Math.max(1, vh)));
+        hero.style.setProperty('--hero-leave', leave.toFixed(4));
+      }
+
+      const start = hero ? hero.offsetHeight : 0;
       const span = doc.scrollHeight - vh - start;
-      const pp = span > 0 ? (window.scrollY - start) / span : 0;
+      const pp = span > 0 ? (sy - start) / span : 0;
       doc.style.setProperty('--pp', (pp < 0 ? 0 : pp > 1 ? 1 : pp).toFixed(4));
 
-      // A group that ends up above the viewport without ever having been
-      // inside it — a deep link to #contact, a restored scroll position — gets
-      // no intersection callback at all, because "below the fold" and "above
-      // it" are the same non-intersecting state. Those are simply shown.
       for (const el of pending) {
         if (el.getBoundingClientRect().bottom < 0) show(el);
       }
@@ -73,6 +116,7 @@ export default function Motion() {
         el.style.setProperty('--sp', (p < 0 ? 0 : p > 1 ? 1 : p).toFixed(4));
       }
     };
+
     const onScroll = () => {
       if (!raf) raf = requestAnimationFrame(write);
     };
@@ -80,16 +124,13 @@ export default function Motion() {
     write();
     window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('resize', onScroll);
-    // The jump to a #hash can land after this effect has already run, and it
-    // does not always reach the listener above, so take one more look once the
-    // page has settled.
     window.addEventListener('load', onScroll);
     const settle = window.setTimeout(onScroll, 600);
 
     return () => {
       io.disconnect();
       if (raf) cancelAnimationFrame(raf);
-      clearTimeout(settle);
+      window.clearTimeout(settle);
       window.removeEventListener('scroll', onScroll);
       window.removeEventListener('resize', onScroll);
       window.removeEventListener('load', onScroll);

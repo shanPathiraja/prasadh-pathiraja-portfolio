@@ -2,17 +2,21 @@ import Nav from '@/components/Nav';
 import Motion from '@/components/Motion';
 import Hero from '@/components/Hero';
 import About from '@/components/About';
-import Skills from '@/components/Skills';
+import Process from '@/components/Process';
+import SpotlightCardShowcase from '@/components/SpotlightCardShowcase';
+import ComparisonMatrix from '@/components/ComparisonMatrix';
 import Projects from '@/components/Projects';
+import Skills from '@/components/Skills';
 import Experience from '@/components/Experience';
+import Faq from '@/components/Faq';
+import PlatformPreview from '@/components/PlatformPreview';
+import HighlightsAndNotes from '@/components/HighlightsAndNotes';
 import Contact from '@/components/Contact';
 import SiteFooter from '@/components/SiteFooter';
 
 export default function Home() {
   return (
     <>
-      {/* One field behind the whole document. Fixed, so it does not restart at
-          every section — that is the entire point of it. */}
       <div className="bg-flow" aria-hidden="true">
         <i className="bg-aurora" />
         <i className="bg-aurora-2" />
@@ -26,9 +30,15 @@ export default function Home() {
       <main>
         <Hero />
         <About />
-        <Skills />
+        <Process />
+        <SpotlightCardShowcase />
+        <ComparisonMatrix />
         <Projects />
+        <Skills />
         <Experience />
+        <Faq />
+        <PlatformPreview />
+        <HighlightsAndNotes />
         <Contact />
       </main>
       <SiteFooter />
